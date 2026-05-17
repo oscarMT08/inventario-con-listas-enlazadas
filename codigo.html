@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventario con Lista Enlazada</title>
+
+<style>
+    body{
+        font-family: Arial, Helvetica, sans-serif;
+        background:#f4f4f4;
+        margin:20px;
+    }
+
+    h1{
+        text-align:center;
+    }
+
+    .contenedor{
+        background:white;
+        padding:20px;
+        border-radius:10px;
+        max-width:900px;
+        margin:auto;
+        box-shadow:0px 0px 10px rgba(0,0,0,0.2);
+    }
+
+    .grupo{
+        margin-bottom:15px;
+    }
+
+    label{
+        font-weight:bold;
+    }
+
+    input{
+        width:100%;
+        padding:8px;
+        margin-top:5px;
+        margin-bottom:10px;
+    }
+
+    button{
+        padding:10px;
+        margin:5px;
+        border:none;
+        border-radius:5px;
+        cursor:pointer;
+        background:#007bff;
+        color:white;
+        font-weight:bold;
+    }
+
+    button:hover{
+        background:#0056b3;
+    }
+
+   #salida{
+    margin-top:20px;
+    padding:10px;
+    min-height:100px;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Inventario con Lista Enlazada</h1>
+
+    <div class="grupo">
+        <label>Código:</label>
+        <input type="text" id="codigo">
+
+        <label>Nombre:</label>
+        <input type="text" id="nombre">
+
+        <label>Cantidad:</label>
+        <input type="number" id="cantidad">
+
+        <label>Costo:</label>
+        <input type="number" id="costo">
+
+        <label>Posición:</label>
+        <input type="number" id="posicion">
+    </div>
+
+    <button onclick="agregarFinal()">Agregar al Final</button>
+    <button onclick="agregarInicio()">Agregar al Inicio</button>
+    <button onclick="buscarProducto()">Buscar por Código</button>
+    <button onclick="eliminarProducto()">Eliminar por Código</button>
+    <button onclick="insertarEnPosicion()">Insertar en Posición</button>
+    <button onclick="extraerPrimero()">Extraer Primero</button>
+    <button onclick="mostrarLista()">Mostrar Inventario</button>
+
+    <div id="salida"></div>
+
+</div>
+
+<script>
+
+class Producto{
+    constructor(codigo,nombre,cantidad,costo){
+        this.codigo = codigo;
+        this.nombre = nombre;
+        this.cantidad = cantidad;
+        this.costo = costo;
+    }
+infoHtml(){
+    return `Código: ${this.codigo} | Nombre: ${this.nombre} | Cantidad: ${this.cantidad} | Costo: $${this.costo}`;
+}
+}
+
+class Nodo{
+    constructor(producto){
+        this.producto = producto;
+        this.siguiente = null;
+    }
+}
+
+class ListaEnlazada{
+
+    constructor(){
+        this.primero = null;
+    }
+
+    agregarFinal(producto){
+
+        const nuevo = new Nodo(producto);
+
+        if(this.primero == null){
+            this.primero = nuevo;
+        }else{
+
+            let aux = this.primero;
+
+            while(aux.siguiente != null){
+                aux = aux.siguiente;
+            }
+
+            aux.siguiente = nuevo;
+        }
+
+        imprimir("Producto agregado al final");
+    }
+
+    agregarInicio(producto){
+
+        const nuevo = new Nodo(producto);
+
+        nuevo.siguiente = this.primero;
+        this.primero = nuevo;
+
+        imprimir("Producto agregado al inicio");
+    }
+
+    buscar(codigo){
+
+        let aux = this.primero;
+
+        while(aux != null){
+
+            if(aux.producto.codigo == codigo){
+                return aux.producto;
+            }
+
+            aux = aux.siguiente;
+        }
+
+        return null;
+    }
+
+    eliminar(codigo){
+
+        if(this.primero == null){
+            return false;
+        }
+
+        if(this.primero.producto.codigo == codigo){
+            this.primero = this.primero.siguiente;
+            return true;
+        }
+
+        let aux = this.primero;
+
+        while(aux.siguiente != null){
+
+            if(aux.siguiente.producto.codigo == codigo){
+                aux.siguiente = aux.siguiente.siguiente;
+                return true;
+            }
+
+            aux = aux.siguiente;
+        }
+
+        return false;
+    }
+
+    insertarEnPosicion(producto,posicion){
+
+        const nuevo = new Nodo(producto);
+
+        if(posicion <= 0 || this.primero == null){
+
+            nuevo.siguiente = this.primero;
+            this.primero = nuevo;
+
+            imprimir("Insertado al inicio");
+            return;
+        }
+
+        let aux = this.primero;
+        let contador = 0;
+
+        while(aux.siguiente != null && contador < posicion-1){
+            aux = aux.siguiente;
+            contador++;
+        }
+
+        nuevo.siguiente = aux.siguiente;
+        aux.siguiente = nuevo;
+
+        imprimir("Producto insertado en posición " + posicion);
+    }
+
+    extraerPrimero(){
+
+        if(this.primero == null){
+            return null;
+        }
+
+        let extraido = this.primero.producto;
+        this.primero = this.primero.siguiente;
+
+        return extraido;
+    }
+
+    listar(){
+
+        if(this.primero == null){
+            return "Inventario vacío";
+        }
+
+        let texto = "";
+        let aux = this.primero;
+
+        while(aux != null){
+
+            texto += aux.producto.infoHtml() + "\n";
+
+            aux = aux.siguiente;
+        }
+
+        return texto;
+    }
+}
+
+const inventario = new ListaEnlazada();
+
+function obtenerDatos(){
+
+    let codigo = document.getElementById("codigo").value;
+    let nombre = document.getElementById("nombre").value;
+    let cantidad = document.getElementById("cantidad").value;
+    let costo = document.getElementById("costo").value;
+
+    return new Producto(codigo,nombre,cantidad,costo);
+}
+
+function imprimir(texto){
+
+    const salida = document.getElementById("salida");
+
+    salida.innerHTML += texto + "<br>";
+}
+function agregarFinal(){
+
+    let producto = obtenerDatos();
+
+    inventario.agregarFinal(producto);
+}
+
+function agregarInicio(){
+
+    let producto = obtenerDatos();
+
+    inventario.agregarInicio(producto);
+}
+
+function buscarProducto(){
+
+    let codigo = document.getElementById("codigo").value;
+
+    let encontrado = inventario.buscar(codigo);
+
+    if(encontrado != null){
+
+        imprimir("PRODUCTO ENCONTRADO");
+        imprimir(encontrado.infoHtml());
+
+    }else{
+        imprimir("Producto no encontrado");
+    }
+}
+
+function eliminarProducto(){
+
+    let codigo = document.getElementById("codigo").value;
+
+    let eliminado = inventario.eliminar(codigo);
+
+    if(eliminado){
+        imprimir("Producto eliminado");
+    }else{
+        imprimir("Producto no encontrado");
+    }
+}
+
+function insertarEnPosicion(){
+
+    let producto = obtenerDatos();
+
+    let posicion = parseInt(document.getElementById("posicion").value);
+
+    inventario.insertarEnPosicion(producto,posicion);
+}
+
+function extraerPrimero(){
+
+    let extraido = inventario.extraerPrimero();
+
+    if(extraido != null){
+
+        imprimir("PRIMER PRODUCTO EXTRAÍDO");
+        imprimir(extraido.infoHtml());
+
+    }else{
+        imprimir("La lista está vacía");
+    }
+}
+
+function mostrarLista(){
+
+    imprimir("===== INVENTARIO =====");
+
+    imprimir(inventario.listar());
+}
+
+</script>
+
+</body>
+</html>
